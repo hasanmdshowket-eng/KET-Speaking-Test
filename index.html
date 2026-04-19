@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PET Speaking: Digital Interview Exam</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --bg-dark: #020b16;
+            --panel-bg: rgba(255, 255, 255, 0.05);
+            --panel-border: rgba(0, 212, 255, 0.3);
+            --electric-blue: #00D4FF;
+            --pure-white: #FFFFFF;
+            --text-main: #e0f2fe;
+            --glow: 0 0 15px rgba(0, 212, 255, 0.6);
+        }
+
+        body {
+            /* Forced Times New Roman as requested */
+            font-family: 'Times New Roman', Times, serif; 
+            background: linear-gradient(135deg, #010a14 0%, #062b50 50%, #005f8a 100%);
+            color: var(--text-main);
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            background-attachment: fixed;
+            font-size: 1.15rem;
+            line-height: 1.6;
+        }
+
+        h1, h2, h3, h4, .futuristic-header {
+            font-family: 'Times New Roman', Times, serif;
+            letter-spacing: 1px;
+            color: var(--pure-white);
+            text-shadow: 0 0 8px rgba(0, 212, 255, 0.4);
+        }
+
+        .glass-panel {
+            background: var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            border-radius: 12px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 30px;
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .glass-panel:hover {
+            box-shadow: var(--glow);
+            border-color: var(--electric-blue);
+        }
+
+        .glass-panel::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 4px; height: 100%;
+            background: var(--electric-blue);
+            box-shadow: 0 0 10px var(--electric-blue);
+        }
+
+        .section-title {
+            color: var(--electric-blue);
+            border-bottom: 1px solid var(--panel-border);
+            padding-bottom: 8px;
+            margin-bottom: 20px;
+            font-weight: bold;
+            font-size: 1.5rem;
+            text-transform: uppercase;
+        }
+
+        .timer-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(2, 11, 22, 0.8);
+            border: 1px solid var(--electric-blue);
+            color: var(--electric-blue);
+            padding: 10px 25px;
+            border-radius: 5px;
+            font-size: 1.6rem;
+            font-weight: bold;
+            box-shadow: var(--glow);
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+
+        .timer-warning {
+            color: #ff3333;
+            border-color: #ff3333;
+            box-shadow: 0 0 20px rgba(255, 51, 51, 0.8);
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        input[type="text"], textarea, select {
+            font-family: 'Times New Roman', Times, serif;
+            background: rgba(255, 255, 255, 0.9);
+            color: #000;
+            border: 2px solid transparent;
+            border-radius: 4px;
+            padding: 10px;
+            font-size: 1.1rem;
+            width: 100%;
+            transition: all 0.3s;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        input[type="text"]:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--electric-blue);
+            box-shadow: 0 0 12px var(--electric-blue);
+            background: #ffffff;
+        }
+
+        .radio-label {
+            display: block;
+            margin: 10px 0;
+            cursor: pointer;
+            padding: 12px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .radio-label:hover {
+            background: rgba(0, 212, 255, 0.1);
+            border-color: var(--electric-blue);
+        }
+
+        .radio-label input[type="radio"] {
+            margin-right: 10px;
+            transform: scale(1.2);
+        }
+
+        .btn-submit {
+            background: transparent;
+            color: var(--electric-blue);
+            border: 2px solid var(--electric-blue);
+            padding: 15px 50px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: var(--glow);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-family: 'Times New Roman', Times, serif;
+        }
+
+        .btn-submit:hover {
+            background: var(--electric-blue);
+            color: var(--bg-dark);
+            box-shadow: 0 0 25px rgba(0, 212, 255, 1);
+        }
+
+        .photo-placeholder {
+            background: rgba(0,0,0,0.4);
+            border: 1px dashed var(--electric-blue);
+            padding: 40px;
+            text-align: center;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .feedback { display: none; font-size: 0.95rem; margin-top: 5px; }
+        .correct { color: #00ff00; font-weight: bold; }
+        .incorrect { color: #ff3333; font-weight: bold; }
+        .estimate { color: #ffcc00; font-weight: bold; }
+
+        /* Modal Styles */
+        #result-modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 5, 15, 0.9);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #0a2540 0%, #020b16 100%);
+            color: var(--pure-white);
+            padding: 50px;
+            border-radius: 10px;
+            border: 1px solid var(--electric-blue);
+            box-shadow: var(--glow);
+            max-width: 600px;
+            width: 90%;
+            text-align: center;
+        }
+
+        .modal-score {
+            font-size: 3.5rem;
+            color: var(--electric-blue);
+            margin: 20px 0;
+            text-shadow: 0 0 15px var(--electric-blue);
+            font-weight: bold;
+        }
+        
+        .instruction-text {
+            color: #a0c4ff;
+            font-style: italic;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="timer-container" id="timer">15:00</div>
+
+    <div class="max-w-4xl mx-auto">
+        <!-- Header -->
+        <div class="glass-panel text-center">
+            <h1 class="text-4xl font-bold mb-3">PET Speaking: Digital Adaptation</h1>
+            <h2 class="text-2xl mb-4 text-blue-300">Sample Test 2018 Format | B1 Preliminary</h2>
+            <div class="inline-block text-left bg-black bg-opacity-30 p-5 rounded border border-blue-500 w-full md:w-3/4">
+                <p><strong>Duration:</strong> 15 Minutes</p>
+                <p><strong>Format:</strong> Digital Written Interview based on Speaking Prompts</p>
+                <p><strong>Total Marks:</strong> 50</p>
+                <p class="text-sm italic mt-3 text-blue-200">Instructions: Type your answers clearly as if you were speaking to the examiner. The system will auto-grade multiple choice questions and estimate scores for your written text upon submission or timeout.</p>
+            </div>
+            <div class="mt-8 flex flex-col md:flex-row items-center justify-center gap-4">
+                <label class="font-bold text-xl">Candidate Name:</label>
+                <input type="text" id="studentName" placeholder="Enter your full name..." class="w-full md:w-1/2" required>
+            </div>
+        </div>
+
+        <form id="examForm">
+            
+            <!-- PART 1: General Questions -->
+            <div class="glass-panel">
+                <h3 class="section-title">Part 1: General Questions (12 marks)</h3>
+                <p class="instruction-text">Answer the examiner's questions in full, complete sentences.</p>
+                
+                <div class="space-y-6">
+                    <div>
+                        <p class="font-bold mb-2">1. What is your name, and where do you live?</p>
+                        <textarea id="q1" rows="2" placeholder="Example: My name is... and I live in..."></textarea>
+                        <div id="f1" class="feedback estimate"></div>
+                    </div>
+                    <div>
+                        <p class="font-bold mb-2">2. How do you get to work, school, or university every day?</p>
+                        <textarea id="q2" rows="2" placeholder="I usually travel by... because..."></textarea>
+                        <div id="f2" class="feedback estimate"></div>
+                    </div>
+                    <div>
+                        <p class="font-bold mb-2">3. What did you do yesterday evening or last weekend?</p>
+                        <textarea id="q3" rows="2" placeholder="Last weekend, I went to..."></textarea>
+                        <div id="f3" class="feedback estimate"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PART 2: Describing a Photograph -->
+            <div class="glass-panel">
+                <h3 class="section-title">Part 2: Describing a Photograph (14 marks)</h3>
+                <p class="instruction-text">In this part, you must describe a photograph. Look at the description of the scene below and write a detailed paragraph.</p>
+                
+                <div class="photo-placeholder">
+                    <h4 class="text-xl font-bold text-blue-300 mb-2">📷 Photograph 1A: Learning a Language</h4>
+                    <p class="text-gray-300">The photograph shows three young people sitting at a desk in a large library filled with bookshelves. There is one man and two women. They are looking down, writing in notebooks with pens. There is a digital tablet lying flat on the wooden table in front of them.</p>
+                </div>
+
+                <div class="mt-4">
+                    <p class="font-bold mb-2">4. Describe what you can see in the photograph. What are the people doing, and what is the atmosphere like?</p>
+                    <p class="text-sm text-blue-300 mb-2"><em>Write at least 3-4 sentences (approx. 30+ words).</em></p>
+                    <textarea id="q4" rows="5" placeholder="In the photograph, I can see..."></textarea>
+                    <div id="f4" class="feedback estimate"></div>
+                </div>
+            </div>
+
+            <!-- PART 3: Collaborative Task / Situation -->
+            <div class="glass-panel">
+                <h3 class="section-title">Part 3: Work and Relaxation (10 marks)</h3>
+                <p class="instruction-text">Read the situation and answer the questions based on the visual prompts provided in the exam booklet.</p>
+                
+                <div class="bg-black bg-opacity-40 p-5 rounded border-l-4 border-electric-blue mb-6">
+                    <p class="font-bold text-lg mb-2">The Situation:</p>
+                    <p>A young man works very hard, and has only one free day a week. He wants to find an activity to help him relax.</p>
+                    <p class="text-sm mt-2 text-blue-200">The options include: Fishing by a river, Reading in an armchair, Cooking at home, Painting on the beach, Swimming in an indoor pool, Walking a dog, and Dancing at a party.</p>
+                </div>
+
+                <div class="space-y-6">
+                    <div>
+                        <p class="font-bold mb-2">5. If the man wants a quiet, physical activity indoors, which option is the best?</p>
+                        <label class="radio-label"><input type="radio" name="q5" value="A"> A) Painting on the beach</label>
+                        <label class="radio-label"><input type="radio" name="q5" value="B"> B) Swimming in an indoor pool</label>
+                        <label class="radio-label"><input type="radio" name="q5" value="C"> C) Dancing at a party</label>
+                        <div id="f5" class="feedback"></div>
+                    </div>
+                    
+                    <div>
+                        <p class="font-bold mb-2">6. Which activity allows him to relax outdoors while enjoying nature and water?</p>
+                        <label class="radio-label"><input type="radio" name="q6" value="A"> A) Fishing by a river</label>
+                        <label class="radio-label"><input type="radio" name="q6" value="B"> B) Reading in an armchair</label>
+                        <label class="radio-label"><input type="radio" name="q6" value="C"> C) Cooking at home</label>
+                        <div id="f6" class="feedback"></div>
+                    </div>
+
+                    <div>
+                        <p class="font-bold mb-2">7. If he prefers a highly social activity with loud music to forget about work, he should choose:</p>
+                        <label class="radio-label"><input type="radio" name="q7" value="A"> A) Walking the dog</label>
+                        <label class="radio-label"><input type="radio" name="q7" value="B"> B) Fishing by a river</label>
+                        <label class="radio-label"><input type="radio" name="q7" value="C"> C) Dancing at a party</label>
+                        <div id="f7" class="feedback"></div>
+                    </div>
+
+                    <div>
+                        <p class="font-bold mb-2">8. Which activity is best if he wants to stay at home, rest his body entirely, and escape into a story?</p>
+                        <label class="radio-label"><input type="radio" name="q8" value="A"> A) Reading in an armchair</label>
+                        <label class="radio-label"><input type="radio" name="q8" value="B"> B) Cooking at home</label>
+                        <label class="radio-label"><input type="radio" name="q8" value="C"> C) Swimming in an indoor pool</label>
+                        <div id="f8" class="feedback"></div>
+                    </div>
+
+                    <div>
+                        <p class="font-bold mb-2">9. If he wants to be creative and make something to eat, he should try:</p>
+                        <label class="radio-label"><input type="radio" name="q9" value="A"> A) Painting on the beach</label>
+                        <label class="radio-label"><input type="radio" name="q9" value="B"> B) Cooking at home</label>
+                        <label class="radio-label"><input type="radio" name="q9" value="C"> C) Walking a dog</label>
+                        <div id="f9" class="feedback"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PART 4: General Discussion -->
+            <div class="glass-panel">
+                <h3 class="section-title">Part 4: General Discussion (14 marks)</h3>
+                <p class="instruction-text">Answer the following discussion questions in detail, giving reasons for your opinions.</p>
+                
+                <div class="space-y-6">
+                    <div>
+                        <p class="font-bold mb-2">10. What do you do when you want to relax, and do you prefer to relax with friends or alone? (Why?)</p>
+                        <textarea id="q10" rows="4" placeholder="When I want to relax, I usually..."></textarea>
+                        <div id="f10" class="feedback estimate"></div>
+                    </div>
+                    <div>
+                        <p class="font-bold mb-2">11. Do you think people spend too much time working or studying these days? (Why or why not?)</p>
+                        <textarea id="q11" rows="4" placeholder="I think that people today..."></textarea>
+                        <div id="f11" class="feedback estimate"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center my-10">
+                <button type="button" class="btn-submit" onclick="submitExam()">Submit Interview & Auto-Grade</button>
+            </div>
+
+        </form>
+    </div>
+
+    <!-- Results Modal -->
+    <div id="result-modal">
+        <div class="modal-content">
+            <h2 class="text-3xl font-bold mb-2 text-white uppercase tracking-widest">Assessment Complete</h2>
+            <h3 id="modal-name" class="text-xl mb-4 italic text-blue-300"></h3>
+            
+            <div class="modal-score" id="total-score">0 / 50</div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-left bg-black bg-opacity-40 p-5 rounded text-lg mb-6 border border-blue-500">
+                <div class="border-b md:border-b-0 md:border-r border-blue-800 pb-2 md:pb-0 md:pr-4">
+                    <div class="mb-2">Part 1 (General Qs): <span id="s-p1" class="float-right font-bold text-yellow-400">0/12</span></div>
+                    <div>Part 2 (Photo): <span id="s-p2" class="float-right font-bold text-yellow-400">0/14</span></div>
+                </div>
+                <div class="pt-2 md:pt-0 md:pl-4">
+                    <div class="mb-2">Part 3 (Situation MCQs): <span id="s-p3" class="float-right font-bold text-green-400">0/10</span></div>
+                    <div>Part 4 (Discussion): <span id="s-p4" class="float-right font-bold text-yellow-400">0/14</span></div>
+                </div>
+            </div>
+
+            <div class="bg-blue-900 bg-opacity-50 p-4 rounded mb-8 border border-blue-400 text-left">
+                <h4 class="font-bold mb-2 text-electric-blue text-xl">📊 CEFR Indicator (Estimated):</h4>
+                <p id="cefr-level" class="text-2xl font-bold mb-1"></p>
+                <p id="cefr-desc" class="text-md text-gray-200"></p>
+            </div>
+
+            <p class="text-sm text-gray-400 mb-6 italic">*Note: Parts 1, 2, and 4 are mock auto-graded based on word count and detail length. A certified examiner is required for precise language assessment.</p>
+
+            <button onclick="closeModal()" class="btn-submit w-full py-3 text-lg">Review Feedback</button>
+        </div>
+    </div>
+
+    <script>
+        // --- Timer Logic ---
+        let timeRemaining = 15 * 60; // 15 minutes
+        let timerInterval;
+        let isSubmitted = false;
+
+        function updateTimer() {
+            if (isSubmitted) return;
+            
+            const minutes = Math.floor(timeRemaining / 60);
+            const seconds = timeRemaining % 60;
+            const display = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            const timerEl = document.getElementById('timer');
+            timerEl.textContent = display;
+
+            if (timeRemaining <= 180) { // 3 minutes warning
+                timerEl.classList.add('timer-warning');
+            }
+
+            if (timeRemaining <= 0) {
+                clearInterval(timerInterval);
+                timerEl.textContent = "00:00";
+                alert("Time is up! Submitting your answers automatically.");
+                submitExam();
+            }
+
+            timeRemaining--;
+        }
+
+        window.onload = () => {
+            timerInterval = setInterval(updateTimer, 1000);
+        };
+
+        // --- Grading Logic ---
+        const mcqKeys = {
+            q5: "B", // Swimming indoors
+            q6: "A", // Fishing by river
+            q7: "C", // Dancing party
+            q8: "A", // Reading armchair
+            q9: "B"  // Cooking
+        };
+
+        function getRadioValue(name) {
+            const ele = document.getElementsByName(name);
+            for (let i = 0; i < ele.length; i++) {
+                if (ele[i].checked) return ele[i].value;
+            }
+            return "";
+        }
+
+        function showMCQFeedback(id, isCorrect, correctAns) {
+            const fb = document.getElementById('f' + id.replace('q', ''));
+            fb.style.display = 'block';
+            if (isCorrect) {
+                fb.innerHTML = '✔ Correct (2 marks)';
+                fb.className = 'feedback correct';
+            } else {
+                fb.innerHTML = `✘ Incorrect. The correct answer was ${correctAns} (0 marks)`;
+                fb.className = 'feedback incorrect';
+            }
+        }
+
+        function countWords(str) {
+            return str.trim().split(/\s+/).filter(word => word.length > 0).length;
+        }
+
+        function mockGradeText(id, words, thresholds, maxScore) {
+            let score = 0;
+            if (words >= thresholds[0]) score = maxScore;
+            else if (words >= thresholds[1]) score = Math.floor(maxScore * 0.7);
+            else if (words >= thresholds[2]) score = Math.floor(maxScore * 0.4);
+            else if (words > 0) score = 1;
+
+            const fb = document.getElementById('f' + id.replace('q', ''));
+            fb.style.display = 'block';
+            fb.innerHTML = `✎ Auto-Estimated Score: ${score}/${maxScore} marks (${words} words recorded).`;
+            
+            return score;
+        }
+
+        function submitExam() {
+            if (isSubmitted) return;
+            isSubmitted = true;
+            clearInterval(timerInterval);
+
+            const studentName = document.getElementById('studentName').value || "Candidate";
+            
+            let p1Score = 0; // Max 12 (3 Qs * 4 marks)
+            let p2Score = 0; // Max 14 (1 Q * 14 marks)
+            let p3Score = 0; // Max 10 (5 Qs * 2 marks)
+            let p4Score = 0; // Max 14 (2 Qs * 7 marks)
+
+            // Grade Part 1 (Short texts)
+            for(let i=1; i<=3; i++) {
+                const words = countWords(document.getElementById('q'+i).value);
+                p1Score += mockGradeText('q'+i, words, [12, 6, 3], 4);
+            }
+
+            // Grade Part 2 (Photo paragraph)
+            const wordsQ4 = countWords(document.getElementById('q4').value);
+            p2Score = mockGradeText('q4', wordsQ4, [30, 15, 8], 14);
+
+            // Grade Part 3 (MCQs)
+            for(let i=5; i<=9; i++) {
+                let ans = getRadioValue('q'+i);
+                if (ans === mcqKeys['q'+i]) {
+                    p3Score += 2;
+                    showMCQFeedback('q'+i, true, mcqKeys['q'+i]);
+                } else {
+                    showMCQFeedback('q'+i, false, mcqKeys['q'+i]);
+                }
+            }
+
+            // Grade Part 4 (Discussion texts)
+            for(let i=10; i<=11; i++) {
+                const words = countWords(document.getElementById('q'+i).value);
+                p4Score += mockGradeText('q'+i, words, [25, 12, 5], 7);
+            }
+
+            // Calculate Totals
+            const totalScore = p1Score + p2Score + p3Score + p4Score;
+            
+            // Populate Modal
+            document.getElementById('modal-name').textContent = studentName;
+            document.getElementById('total-score').textContent = `${totalScore} / 50`;
+            
+            document.getElementById('s-p1').textContent = `${p1Score}/12`;
+            document.getElementById('s-p2').textContent = `${p2Score}/14`;
+            document.getElementById('s-p3').textContent = `${p3Score}/10`;
+            document.getElementById('s-p4').textContent = `${p4Score}/14`;
+
+            // CEFR Logic based on PET standards
+            let cefr = "";
+            let desc = "";
+            if (totalScore >= 45) {
+                cefr = "Grade A (B2 Level achieved)";
+                desc = "Exceptional performance! Demonstrates clear ability above the B1 threshold.";
+                document.getElementById('cefr-level').style.color = '#00ffaa';
+            } else if (totalScore >= 38) {
+                cefr = "Grade B/C (B1 Level)";
+                desc = "Pass. Solid understanding and expression matching the Preliminary (PET) level.";
+                document.getElementById('cefr-level').style.color = '#00D4FF';
+            } else if (totalScore >= 25) {
+                cefr = "Level A2";
+                desc = "Narrow fail for B1. Performance aligns closer to KET (A2) level standards. Needs more detail.";
+                document.getElementById('cefr-level').style.color = '#ffcc00';
+            } else {
+                cefr = "A1 or Below";
+                desc = "Keep practicing! Focus on sentence structure, vocabulary, and providing longer answers.";
+                document.getElementById('cefr-level').style.color = '#ff5555';
+            }
+
+            document.getElementById('cefr-level').textContent = cefr;
+            document.getElementById('cefr-desc').textContent = desc;
+
+            // Show modal and disable inputs
+            document.getElementById('result-modal').style.display = 'flex';
+            
+            const inputs = document.querySelectorAll('input, select, textarea, button[type="button"]');
+            inputs.forEach(input => input.disabled = true);
+            
+            window.scrollTo(0, 0);
+        }
+
+        function closeModal() {
+            document.getElementById('result-modal').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
